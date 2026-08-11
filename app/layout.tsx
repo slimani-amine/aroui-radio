@@ -38,6 +38,13 @@ export const metadata: Metadata = {
     type: 'website',
     locale: 'ar_TN',
     siteName: 'خرافات العروي',
+    // Site-wide share card. Episode pages override this with a generated one
+    // carrying their own title — see app/h/[slug]/opengraph-image.tsx.
+    images: [{ url: '/share.jpg', width: 1200, height: 800, alt: 'خرافات العروي' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['/share.jpg'],
   },
 }
 
@@ -50,15 +57,18 @@ export const viewport: Viewport = {
 
 // Runs before first paint so the page never flashes the wrong palette. The site
 // is about a time of day, so it starts from the visitor's own clock.
-const themeScript = `(function(){try{
+const themeScript = `(function(){var d=document.documentElement;try{
 var s=localStorage.getItem('aroui-theme');
 if(s!=='day'&&s!=='night'){var h=new Date().getHours();
 s=(h>=7&&h<19&&!matchMedia('(prefers-color-scheme: dark)').matches)?'day':'night';}
-document.documentElement.dataset.theme=s;}catch(e){document.documentElement.dataset.theme='night';}})()`
+d.dataset.theme=s;
+var c=localStorage.getItem('aroui-scene');
+d.dataset.scene=(c==='medina'||c==='sea')?c:'tunis';
+}catch(e){d.dataset.theme='night';d.dataset.scene='tunis';}})()`
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ar" dir="rtl" data-theme="night" suppressHydrationWarning>
+    <html lang="ar" dir="rtl" data-theme="night" data-scene="tunis" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>

@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { listenersLabel } from '@/lib/format'
 import { VolumeControl } from './VolumeControl'
 import { AmbienceMenu } from './AmbienceMenu'
+import { SceneMenu } from './SceneMenu'
 
 function Clock() {
   // Renders empty on the server: the visitor's local time is not knowable there,
@@ -127,6 +128,7 @@ export function TopBar({ onAbout, volume, muted, onVolume, onToggleMute }: TopBa
         <Clock />
         <ThemeToggle />
         <VolumeControl volume={volume} muted={muted} onVolume={onVolume} onToggleMute={onToggleMute} />
+        <SceneMenu />
         <AmbienceMenu />
       </div>
 

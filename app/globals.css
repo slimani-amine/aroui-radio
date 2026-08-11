@@ -63,6 +63,110 @@
   --grain: 0.22;
 }
 
+/* ============================================================
+   SCENE PALETTES
+   The blocks above are the Tunis scene. Each other scene overrides only the
+   tokens that actually differ, and the higher specificity of
+   [data-scene][data-theme] does the rest — so a new scene is a short list of
+   colours, never a new set of rules.
+   ============================================================ */
+
+/* ---- المدينة: courtyard, whitewash and cobalt shutters ---- */
+[data-scene='medina'][data-theme='day'] {
+  --bg: #f2ede3;
+  --bg-2: #fbf8f1;
+  --ink: #22303b;
+  --ink-soft: rgba(34, 48, 59, 0.58);
+  --accent: #1a5f8a;
+  --hair: rgba(34, 48, 59, 0.16);
+  --panel: linear-gradient(#fdfaf4, #f0eadd);
+  --glass: rgba(253, 250, 244, 0.74);
+  --sky-1: #cfe2ee;
+  --sky-2: #e8e6dc;
+  --sky-3: #f2ede3;
+  --far: #e0d5c0;
+  --near: #f8f4ec;
+  --window: #1a5f8a;
+  --window-op: 0.92;
+  --haze: rgba(255, 242, 208, 0.45);
+  --vig: rgba(110, 95, 70, 0.2);
+  --shadow: 0 18px 44px rgba(90, 78, 55, 0.2);
+  --play-bg: #22303b;
+  --play-fg: #fbf8f1;
+  --grain: 0.2;
+}
+[data-scene='medina'][data-theme='night'] {
+  --bg: #101820;
+  --bg-2: #17222c;
+  --ink: #f1e6d2;
+  --ink-soft: rgba(241, 230, 210, 0.55);
+  --accent: #d9a441;
+  --hair: rgba(217, 164, 65, 0.22);
+  --panel: linear-gradient(#1d2a34, #131d26);
+  --panel-line: rgba(241, 230, 210, 0.06);
+  --glass: rgba(16, 24, 32, 0.64);
+  --sky-1: #1e3040;
+  --sky-2: #141f2a;
+  --sky-3: #0e151c;
+  --far: #1b2732;
+  --near: #0b1118;
+  --window: #e9b65a;
+  --window-op: 0.88;
+  --haze: rgba(217, 164, 65, 0.15);
+  --vig: rgba(5, 9, 13, 0.78);
+  --play-bg: #f1e6d2;
+  --play-fg: #101820;
+  --grain: 0.45;
+}
+
+/* ---- البحر: Sidi Bou Saïd cliffs over the Mediterranean ---- */
+[data-scene='sea'][data-theme='day'] {
+  --bg: #eaf2f5;
+  --bg-2: #f6fafb;
+  --ink: #16333f;
+  --ink-soft: rgba(22, 51, 63, 0.58);
+  --accent: #0e7c99;
+  --hair: rgba(22, 51, 63, 0.16);
+  --panel: linear-gradient(#f9fdfe, #e6eff3);
+  --glass: rgba(249, 253, 254, 0.74);
+  --sky-1: #8ac8e6;
+  --sky-2: #c3e1ec;
+  --sky-3: #eaf2f5;
+  --far: #a8cdda;
+  --near: #eef5f7;
+  --window: #0e7c99;
+  --window-op: 0.9;
+  --haze: rgba(198, 238, 250, 0.5);
+  --vig: rgba(60, 100, 118, 0.2);
+  --shadow: 0 18px 44px rgba(40, 88, 108, 0.2);
+  --play-bg: #16333f;
+  --play-fg: #f6fafb;
+  --grain: 0.16;
+}
+[data-scene='sea'][data-theme='night'] {
+  --bg: #08131c;
+  --bg-2: #0f2130;
+  --ink: #e6f0f4;
+  --ink-soft: rgba(230, 240, 244, 0.55);
+  --accent: #6fb6ce;
+  --hair: rgba(111, 182, 206, 0.22);
+  --panel: linear-gradient(#14283a, #0c1a27);
+  --panel-line: rgba(230, 240, 244, 0.07);
+  --glass: rgba(8, 19, 28, 0.64);
+  --sky-1: #17364f;
+  --sky-2: #0d2134;
+  --sky-3: #08131c;
+  --far: #122a3c;
+  --near: #060f18;
+  --window: #e0a857;
+  --window-op: 0.85;
+  --haze: rgba(111, 182, 206, 0.13);
+  --vig: rgba(2, 7, 12, 0.8);
+  --play-bg: #e6f0f4;
+  --play-fg: #08131c;
+  --grain: 0.42;
+}
+
 :root {
   --pad: clamp(16px, 3vw, 34px);
   /* Height of the floating player. The stage reserves this much at the bottom
@@ -165,6 +269,19 @@ body:has(.radio-root) {
   width: 100%;
   height: 100%;
 }
+/* Only the selected scene is painted. All three are in the DOM so the pre-paint
+   script can pick one without a flash of the wrong skyline. */
+.scene-art {
+  display: none;
+  position: absolute;
+  inset: 0;
+}
+[data-scene='tunis'] .scene-art[data-scene-art='tunis'],
+[data-scene='medina'] .scene-art[data-scene-art='medina'],
+[data-scene='sea'] .scene-art[data-scene-art='sea'],
+:root:not([data-scene]) .scene-art[data-scene-art='tunis'] {
+  display: block;
+}
 .layer-far {
   opacity: 0.5;
 }
@@ -213,6 +330,207 @@ body:has(.radio-root) {
   pointer-events: none;
   transition: background 0.6s ease;
   background: radial-gradient(100% 75% at 50% 45%, transparent 40%, var(--vig) 100%);
+}
+
+/* ---------- ambience effects ----------
+   Each overlay pairs with an audio layer. They stay mounted and paused at zero
+   opacity, so switching a sound on crossfades the picture with it rather than
+   snapping. Every colour derives from the palette, so all four work in both
+   themes and across all three scenes. */
+.fx {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+.fx::before,
+.fx::after {
+  content: '';
+  position: absolute;
+  inset: -20%;
+}
+[data-amb~='rain'] .fx-rain,
+[data-amb~='wind'] .fx-wind,
+[data-amb~='sea'] .fx-sea,
+[data-amb~='fire'] .fx-fire {
+  opacity: 1;
+}
+[data-amb~='rain'] .fx-rain > *,
+[data-amb~='wind'] .fx-wind > *,
+[data-amb~='sea'] .fx-sea > *,
+[data-amb~='fire'] .fx-fire > *,
+[data-amb~='fire'] .fx-fire::before {
+  animation-play-state: running;
+}
+
+/* مطر — individual drops. A streak is a gradient that fades upward, because a
+   falling drop smears into a tail; a solid line reads as a scratch. Depth does
+   the rest: near drops are longer, faster, more opaque and more angled. */
+.drop {
+  position: absolute;
+  top: -14%;
+  border-radius: 1px;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    color-mix(in srgb, var(--ink) 70%, transparent)
+  );
+  animation-name: rain-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+@keyframes rain-fall {
+  to {
+    transform: translate3d(var(--drift), 128vh, 0);
+  }
+}
+
+/* ريح — dust motes carried across, rising and falling as they go. */
+.mote {
+  position: absolute;
+  left: -4%;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ink) 60%, transparent);
+  animation-name: wind-carry;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+@keyframes wind-carry {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  25% {
+    transform: translate3d(28vw, calc(var(--sway) * -1), 0);
+  }
+  50% {
+    transform: translate3d(56vw, var(--sway), 0);
+  }
+  75% {
+    transform: translate3d(84vw, calc(var(--sway) * -0.6), 0);
+  }
+  100% {
+    transform: translate3d(112vw, 0, 0);
+  }
+}
+
+/* بحر — light breaking on water. Short dashes that twinkle out of phase, so it
+   glitters rather than pulsing as one sheet. */
+.spark {
+  position: absolute;
+  height: 2px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--accent) 85%, transparent);
+  animation-name: sea-glint;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+@keyframes sea-glint {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scaleX(0.4);
+  }
+  50% {
+    /* Each spark's own brightness, passed in as a variable — `inherit` here
+       would pick up the container's opacity and flatten them all to one value. */
+    opacity: var(--op);
+    transform: scaleX(1);
+  }
+}
+
+/* كانون — embers lifting off the brazier, wobbling as they cool and fade. */
+.ember {
+  position: absolute;
+  bottom: 2%;
+  border-radius: 50%;
+  background: #f0b45a;
+  box-shadow: 0 0 6px 1px rgba(233, 161, 59, 0.7);
+  animation-name: ember-rise;
+  animation-timing-function: ease-out;
+  animation-iteration-count: infinite;
+  will-change: transform, opacity;
+}
+@keyframes ember-rise {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.9;
+  }
+  60% {
+    transform: translate3d(calc(var(--drift) * 0.6), calc(var(--rise) * -0.62), 0) scale(0.8);
+    opacity: 0.7;
+  }
+  100% {
+    transform: translate3d(var(--drift), calc(var(--rise) * -1), 0) scale(0.3);
+    opacity: 0;
+  }
+}
+
+/* كانون — warm light pooling at the bottom, breathing irregularly. */
+.fx-fire::before {
+  background: radial-gradient(
+    62% 42% at 50% 104%,
+    color-mix(in srgb, #e9a13b 40%, transparent),
+    transparent 72%
+  );
+  animation: fire-flicker 3.4s ease-in-out infinite;
+  mix-blend-mode: screen;
+}
+@keyframes fire-flicker {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  18% {
+    opacity: 0.82;
+  }
+  34% {
+    opacity: 0.62;
+  }
+  51% {
+    opacity: 0.94;
+  }
+  67% {
+    opacity: 0.68;
+  }
+  83% {
+    opacity: 0.86;
+  }
+}
+
+/* Idle by default — no compositing work for an overlay nobody can see.
+   This has to sit AFTER the rules above: each `animation` shorthand resets
+   play-state to running, so declaring it earlier is silently discarded. Equal
+   specificity, later position wins; the [data-amb~=…] rules are more specific
+   still and re-start whichever layer is playing. */
+.fx > *,
+.fx::before,
+.fx::after {
+  animation-play-state: paused;
+}
+
+/* طنين الراديو — pushes the existing film grain, rather than adding a layer. */
+[data-amb~='hiss'] .grain {
+  animation: hiss-jitter 0.22s steps(2, end) infinite;
+}
+@keyframes hiss-jitter {
+  0% {
+    opacity: calc(var(--grain) * 1.35);
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    opacity: calc(var(--grain) * 0.85);
+    transform: translate3d(-1.5%, 1%, 0);
+  }
+  100% {
+    opacity: calc(var(--grain) * 1.2);
+    transform: translate3d(1%, -1.5%, 0);
+  }
 }
 
 /* ---------- chrome ---------- */
@@ -670,20 +988,19 @@ body:has(.radio-root) {
 .ambience {
   position: relative;
 }
+/* Icon only. The ring and the badge carry the state; the accessible name lives
+   on aria-label and the title tooltip. */
 .amb-btn {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  padding: 4px 9px 4px 7px;
+  display: grid;
+  place-items: center;
+  padding: 5px;
   border: 1px solid var(--hair);
-  border-radius: 99px;
+  border-radius: 50%;
   background: none;
   color: var(--ink-soft);
   font: inherit;
-  font-size: 12px;
-  line-height: 1;
+  line-height: 0;
   cursor: pointer;
-  white-space: nowrap;
   transition:
     color 0.25s,
     border-color 0.25s,
@@ -719,16 +1036,6 @@ body:has(.radio-root) {
   font-size: 9px;
   line-height: 14px;
   text-align: center;
-}
-/* The label is the discoverability; drop it before the button itself. */
-@media (max-width: 900px) {
-  .amb-btn-label {
-    display: none;
-  }
-  .amb-btn {
-    padding: 5px;
-    border-radius: 50%;
-  }
 }
 .amb-panel {
   position: absolute;
@@ -785,6 +1092,12 @@ body:has(.radio-root) {
 .amb-row.on .amb-dot {
   background: var(--accent);
   box-shadow: 0 0 8px 1px var(--accent);
+}
+.scene-hint {
+  display: block;
+  margin-top: 2px;
+  font-size: 10.5px;
+  opacity: 0.62;
 }
 .amb-level {
   display: flex;
@@ -981,5 +1294,16 @@ a:focus-visible,
   *::after {
     animation: none !important;
     transition: none !important;
+  }
+  /* Frozen streaks read as a diagonal grid laid over the art, not as weather,
+     so drop the moving overlays entirely. The brazier is only a warm glow —
+     it still says something with no motion at all, so it stays. */
+  .fx-rain,
+  .fx-wind,
+  .fx-sea {
+    display: none;
+  }
+  .fx-fire::before {
+    opacity: 0.7;
   }
 }

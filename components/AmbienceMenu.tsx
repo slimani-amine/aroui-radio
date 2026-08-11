@@ -48,6 +48,11 @@ export function AmbienceMenu() {
     engine().toggle(id, on)
     const next = on ? [...active, id] : active.filter((a) => a !== id)
     setActive(next)
+
+    // Drives the matching visual overlays in the scene. Space-separated so CSS
+    // can match a single layer with [data-amb~="rain"].
+    document.documentElement.dataset.amb = next.join(' ')
+
     try {
       localStorage.setItem(STORAGE_KEY, next.join(','))
     } catch {
@@ -85,7 +90,6 @@ export function AmbienceMenu() {
           </svg>
           {active.length > 0 && <span className="amb-badge">{active.length}</span>}
         </span>
-        <span className="amb-btn-label">أصوات الخلفية</span>
       </button>
 
       {open && (
