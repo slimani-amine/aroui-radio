@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="night">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>خرافات العروي — راديو الأحد</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rakkas&family=Tajawal:wght@300;400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ============ THEMES ============
+   night = the Sunday broadcast, family around the radio after dark
+   day   = midday medina, whitewash and cobalt shutters
+   Two separate palettes, not one inverted.                        */
+
+[data-theme="night"]{
+  --bg:#0C121C;
+  --bg-2:#141F2E;
+  --ink:#F4EBD6;          /* jasmine */
+  --ink-soft:rgba(244,235,214,.55);
+  --accent:#C99A45;       /* brass */
+  --needle:#9A2B27;       /* madder */
+  --hair:rgba(201,154,69,.22);
+  --panel:linear-gradient(#1B2536,#111A26);
+  --panel-line:rgba(244,235,214,.06);
+  --glass:rgba(15,22,33,.62);
+  --sky-1:#24354B; --sky-2:#16202E; --sky-3:#0C121C;
+  --far:#1A2536; --near:#0B1119;
+  --window:#C99A45; --window-op:.78;
+  --haze:rgba(201,154,69,.16);
+  --vig:rgba(6,9,14,.78);
+  --shadow:0 22px 60px rgba(0,0,0,.55);
+  --play-bg:#F4EBD6; --play-fg:#0C121C;
+  --disc-1:#1d1d1d; --disc-2:#2c2c2c;
+  --grain:.5;
+}
+[data-theme="day"]{
+  --bg:#EFE6D2;
+  --bg-2:#F7F2E6;
+  --ink:#2A2118;          /* ink brown */
+  --ink-soft:rgba(42,33,24,.58);
+  --accent:#1E5F8C;       /* cobalt shutter blue */
+  --needle:#9A2B27;
+  --hair:rgba(42,33,24,.16);
+  --panel:linear-gradient(#FBF7EC,#EFE7D6);
+  --panel-line:rgba(255,255,255,.9);
+  --glass:rgba(251,247,236,.72);
+  --sky-1:#9FCBE4; --sky-2:#CFE3EC; --sky-3:#EFE6D2;
+  --far:#D8C9AC; --near:#F2EBDA;
+  --window:#1E5F8C; --window-op:.9;
+  --haze:rgba(255,236,190,.5);
+  --vig:rgba(120,95,58,.22);
+  --shadow:0 18px 44px rgba(90,72,45,.22);
+  --play-bg:#2A2118; --play-fg:#F7F2E6;
+  --disc-1:#3a3a3a; --disc-2:#565656;
+  --grain:.22;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:var(--bg);color:var(--ink);
+  font-family:'Tajawal',system-ui,sans-serif;overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+  transition:background .6s ease,color .6s ease;
+}
+:root{--pad:clamp(16px,3vw,34px)}
+
+/* ---------- scene ---------- */
+.scene{position:fixed;inset:0;overflow:hidden}
+.sky{position:absolute;inset:0;transition:background .6s ease;
+  background:radial-gradient(120% 80% at 70% 8%,var(--sky-1) 0%,var(--sky-2) 45%,var(--sky-3) 100%)}
+.stars{position:absolute;inset:0;opacity:.65;transition:opacity .6s ease}
+[data-theme="day"] .stars{opacity:0}
+.star{position:absolute;width:2px;height:2px;border-radius:50%;background:#F4EBD6;
+  animation:twinkle 4s ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:.15}50%{opacity:.9}}
+
+/* one celestial body that crosses the sky and changes character */
+.orb{position:absolute;border-radius:50%;transition:all .9s cubic-bezier(.4,0,.2,1)}
+[data-theme="night"] .orb{top:8vh;left:12vw;width:74px;height:74px;
+  background:radial-gradient(circle at 35% 35%,#FBF3DE,#D9C89B);
+  box-shadow:0 0 90px 30px rgba(233,214,163,.16)}
+[data-theme="day"] .orb{top:6vh;left:72vw;width:96px;height:96px;
+  background:radial-gradient(circle at 45% 45%,#FFF8E2,#F6D98A);
+  box-shadow:0 0 140px 56px rgba(246,217,138,.45)}
+
+.city{position:absolute;bottom:0;left:0;right:0;height:58vh}
+.city svg{position:absolute;bottom:0;width:100%;height:100%}
+.layer-far{opacity:.5}
+.layer-near{opacity:.95}
+.fill-far{fill:var(--far);transition:fill .6s ease}
+.fill-near{fill:var(--near);transition:fill .6s ease}
+.fill-win{fill:var(--window);transition:fill .6s ease}
+.win-group{opacity:var(--window-op);transition:opacity .6s ease}
+[data-theme="day"] .layer-near{filter:drop-shadow(0 -1px 0 rgba(42,33,24,.18))}
+
+.haze{position:absolute;inset:0;pointer-events:none;transition:background .6s ease;
+  background:radial-gradient(70% 55% at 50% 62%,var(--haze),transparent 70%)}
+.grain{position:absolute;inset:0;pointer-events:none;mix-blend-mode:overlay;
+  opacity:var(--grain);transition:opacity .6s ease;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.42'/%3E%3C/svg%3E")}
+.vignette{position:absolute;inset:0;pointer-events:none;transition:background .6s ease;
+  background:radial-gradient(100% 75% at 50% 45%,transparent 40%,var(--vig) 100%)}
+
+/* ---------- chrome ---------- */
+.topbar{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;
+  justify-content:space-between;gap:14px;padding:var(--pad);font-size:13px}
+.tb-group{display:flex;align-items:center;gap:16px;color:var(--ink-soft)}
+.clock{font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--ink);opacity:.85}
+.live{display:flex;align-items:center;gap:8px}
+.dot{width:7px;height:7px;border-radius:50%;background:#5FBF7E;flex:none;
+  box-shadow:0 0 0 0 rgba(95,191,126,.6);animation:pulse 2.4s infinite}
+.dot.offline{background:#B8863B;animation:none}
+@keyframes pulse{70%{box-shadow:0 0 0 9px rgba(95,191,126,0)}100%{box-shadow:0 0 0 0 rgba(95,191,126,0)}}
+.tb-link{color:var(--ink-soft);text-decoration:none;transition:color .25s}
+.tb-link:hover{color:var(--accent)}
+.icon-btn{background:none;border:0;color:var(--ink-soft);cursor:pointer;padding:4px;line-height:0;
+  transition:color .25s,transform .25s}
+.icon-btn:hover{color:var(--accent);transform:translateY(-1px)}
+.icon-btn.off{opacity:.4}
+.theme-toggle{position:relative;width:46px;height:24px;border-radius:99px;border:1px solid var(--hair);
+  background:var(--glass);cursor:pointer;padding:0;transition:background .4s}
+.knob{position:absolute;top:2px;right:2px;width:18px;height:18px;border-radius:50%;
+  background:var(--accent);transition:right .45s cubic-bezier(.34,1.4,.5,1),background .4s}
+[data-theme="day"] .knob{right:calc(100% - 20px)}
+
+/* ---------- stage ---------- */
+.stage{position:relative;z-index:10;height:100%;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;padding:76px var(--pad) 150px;text-align:center}
+.eyebrow{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.26em;
+  color:var(--accent);text-transform:uppercase;margin-bottom:10px;direction:ltr}
+.wordmark{font-family:'Rakkas',serif;line-height:.92;font-size:clamp(58px,12vw,168px);
+  color:var(--ink);text-shadow:0 26px 70px rgba(0,0,0,.18)}
+[data-theme="night"] .wordmark{text-shadow:0 3px 0 rgba(0,0,0,.25),0 26px 70px rgba(0,0,0,.55)}
+.wordmark .sub{display:block;font-size:.3em;color:var(--accent);letter-spacing:.04em;margin-top:.15em}
+.kicker{max-width:44ch;margin:18px auto 0;font-size:clamp(14px,1.6vw,17px);font-weight:300;
+  color:var(--ink-soft);line-height:1.85}
+
+/* ---------- dial ---------- */
+.radio{margin-top:clamp(26px,4vh,48px);width:min(760px,92vw)}
+.dial{position:relative;border-radius:5px;padding:16px 20px 12px;background:var(--panel);
+  border:1px solid var(--hair);box-shadow:var(--shadow),inset 0 1px 0 var(--panel-line);
+  cursor:grab;touch-action:none;user-select:none;transition:background .6s,box-shadow .6s}
+.dial:active{cursor:grabbing}
+.ticks{position:relative;height:34px;direction:ltr}
+.tick{position:absolute;bottom:0;width:1px;background:var(--accent);opacity:.4}
+.tick.major{height:16px;opacity:.7}
+.tick.minor{height:8px}
+.station{position:absolute;bottom:20px;transform:translateX(-50%);font-family:'IBM Plex Mono',monospace;
+  font-size:10px;letter-spacing:.08em;color:var(--ink-soft);white-space:nowrap;opacity:.55;
+  transition:color .3s,opacity .3s}
+.station.on{color:var(--accent);opacity:1}
+.needle{position:absolute;top:8px;bottom:6px;width:2px;background:var(--needle);
+  box-shadow:0 0 12px 2px rgba(154,43,39,.6);transform:translateX(-50%);
+  transition:left .45s cubic-bezier(.22,1,.36,1)}
+.needle.dragging{transition:none}
+.needle::after{content:'';position:absolute;top:-6px;left:50%;transform:translateX(-50%);
+  width:9px;height:9px;border-radius:50%;background:var(--needle)}
+.dial-hint{margin-top:9px;font-size:11.5px;color:var(--ink-soft);opacity:.7}
+.tuned{margin-top:22px;min-height:64px}
+.tuned h2{font-family:'Rakkas',serif;font-size:clamp(24px,3.4vw,38px);line-height:1.3}
+.tuned p{margin-top:6px;font-size:13.5px;font-weight:300;color:var(--ink-soft)}
+.fade-in{animation:fade .5s ease both}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ---------- player ---------- */
+.player{position:fixed;z-index:30;bottom:var(--pad);left:50%;transform:translateX(-50%);
+  width:min(680px,94vw);display:flex;align-items:center;gap:16px;padding:12px 16px;border-radius:999px;
+  background:var(--glass);backdrop-filter:blur(18px);border:1px solid var(--hair);
+  box-shadow:var(--shadow);transition:background .6s,box-shadow .6s}
+.art{width:54px;height:54px;border-radius:50%;flex:none;position:relative;
+  background:conic-gradient(from 0deg,var(--disc-1),var(--disc-2),var(--disc-1),var(--disc-2));
+  box-shadow:inset 0 0 0 1px var(--hair)}
+.art::before{content:'';position:absolute;inset:34%;border-radius:50%;background:var(--needle)}
+.art::after{content:'';position:absolute;inset:47%;border-radius:50%;background:var(--bg)}
+.art.spin{animation:spin 4.2s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.meta{flex:1;min-width:0;text-align:right}
+.meta strong{display:block;font-size:15px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meta span{font-size:12px;font-weight:300;color:var(--ink-soft)}
+.bar{margin-top:7px;height:3px;border-radius:2px;background:var(--hair);overflow:hidden;cursor:pointer}
+.fill{height:100%;width:0;background:var(--accent);transition:width .3s linear}
+.time{font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--ink-soft);margin-top:5px;
+  direction:ltr;text-align:right}
+.controls{display:flex;align-items:center;gap:6px}
+.ctrl{width:36px;height:36px;border-radius:50%;border:0;background:none;color:var(--ink-soft);
+  display:grid;place-items:center;cursor:pointer;transition:color .2s,background .2s}
+.ctrl:hover{color:var(--ink);background:var(--hair)}
+.ctrl.play{width:46px;height:46px;background:var(--play-bg);color:var(--play-fg)}
+.ctrl.play:hover{background:var(--play-bg);filter:brightness(1.1)}
+button:focus-visible,a:focus-visible,.dial:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+@media (max-width:640px){
+  .kicker{display:none}
+  .player{gap:10px;padding:10px 12px}
+  .art{width:44px;height:44px}
+  .ctrl{width:32px;height:32px}
+  .ctrl.play{width:40px;height:40px}
+  .station{font-size:9px}
+  .hide-sm{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="scene">
+  <div class="sky"></div>
+  <div class="stars" id="stars"></div>
+  <div class="orb"></div>
+
+  <div class="city">
+    <svg class="layer-far" viewBox="0 0 1440 420" preserveAspectRatio="none">
+      <g class="fill-far">
+        <rect x="0" y="240" width="1440" height="180"/>
+        <rect x="60" y="190" width="120" height="60"/>
+        <rect x="240" y="205" width="90" height="45"/>
+        <rect x="700" y="185" width="140" height="70"/>
+        <rect x="980" y="200" width="110" height="55"/>
+        <rect x="1250" y="180" width="120" height="75"/>
+        <rect x="404" y="70" width="34" height="180"/>
+        <rect x="396" y="112" width="50" height="8"/>
+        <path d="M404 70 h34 v-14 h-34 z"/>
+        <circle cx="421" cy="46" r="9"/>
+        <path d="M1120 250 a56 56 0 0 1 112 0 z"/>
+      </g>
+    </svg>
+    <svg class="layer-near" viewBox="0 0 1440 420" preserveAspectRatio="none">
+      <g class="fill-near">
+        <rect x="0" y="300" width="1440" height="120"/>
+        <rect x="-20" y="235" width="260" height="80"/>
+        <rect x="300" y="255" width="180" height="60"/>
+        <rect x="560" y="220" width="150" height="95"/>
+        <rect x="820" y="262" width="210" height="55"/>
+        <rect x="1120" y="230" width="340" height="88"/>
+        <rect x="870" y="120" width="28" height="145"/>
+        <rect x="864" y="156" width="40" height="7"/>
+        <path d="M870 120 h28 v-16 h-28 z"/>
+      </g>
+      <g class="fill-win win-group">
+        <rect x="40" y="258" width="12" height="16" rx="2"/>
+        <rect x="86" y="258" width="12" height="16" rx="2"/>
+        <rect x="600" y="248" width="12" height="18" rx="2"/>
+        <rect x="646" y="278" width="12" height="18" rx="2"/>
+        <rect x="1180" y="256" width="14" height="18" rx="2"/>
+        <rect x="1240" y="256" width="14" height="18" rx="2"/>
+        <rect x="1330" y="284" width="14" height="18" rx="2"/>
+        <rect x="352" y="282" width="12" height="16" rx="2"/>
+      </g>
+    </svg>
+  </div>
+
+  <div class="haze"></div>
+  <div class="grain"></div>
+  <div class="vignette"></div>
+</div>
+
+<header class="topbar">
+  <div class="tb-group">
+    <span class="clock" id="clock">—</span>
+    <button class="theme-toggle" id="themeBtn" aria-label="بدّل بين النهار والليل" aria-pressed="false">
+      <span class="knob"></span>
+    </button>
+    <button class="icon-btn off" id="staticBtn" title="طنين الراديو" aria-label="تشغيل طنين الراديو">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 12h2l2-5 3 12 3-9 2 4h4"/></svg>
+    </button>
+  </div>
+  <div class="tb-group live">
+    <span class="dot offline" id="presenceDot"></span>
+    <span id="presenceLabel">تربط…</span>
+  </div>
+  <div class="tb-group hide-sm">
+    <a class="tb-link" href="#" id="aboutLink">على العروي ↗</a>
+  </div>
+</header>
+
+<main class="stage">
+  <p class="eyebrow">Radio Tunis · 1938–1971</p>
+  <h1 class="wordmark">خرافات<span class="sub">عبد العزيز العروي</span></h1>
+  <p class="kicker">كل يوم أحد، كان صوته يجمع العايلة حوالي الراديو. دوّر على الموجة واسمع الحكاية.</p>
+
+  <section class="radio">
+    <div class="dial" id="dial" tabindex="0" role="slider" aria-label="اختيار الحكاية"
+         aria-valuemin="0" aria-valuemax="5" aria-valuenow="0">
+      <div class="ticks" id="ticks"></div>
+      <div class="needle" id="needle" style="left:8%"></div>
+    </div>
+    <p class="dial-hint">جرّ الإبرة ولا استعمل ← → باش تبدّل الحكاية</p>
+    <div class="tuned" id="tuned">
+      <h2 id="tTitle">حكاية الأحد</h2>
+      <p id="tDesc">دوّر الموجة باش تبدا</p>
+    </div>
+  </section>
+</main>
+
+<div class="player">
+  <div class="art" id="art"></div>
+  <div class="meta">
+    <strong id="pTitle">—</strong>
+    <span>عبد العزيز العروي</span>
+    <div class="bar" id="bar"><div class="fill" id="fill"></div></div>
+    <div class="time" id="time">0:00 / 0:00</div>
+  </div>
+  <div class="controls">
+    <button class="ctrl" id="prev" aria-label="الحكاية السابقة">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3 6l9-6v12z"/></svg>
+    </button>
+    <button class="ctrl play" id="play" aria-label="تشغيل">
+      <svg id="playIcon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+    </button>
+    <button class="ctrl" id="next" aria-label="الحكاية الموالية">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M16 6h2v12h-2zM6 6l9 6-9 6z"/></svg>
+    </button>
+  </div>
+</div>
+
+<audio id="audio" preload="none"></audio>
+
+<script>
+/* ================= CONFIG ================= */
+const PRESENCE_URL = '';   // e.g. 'wss://radio.softylines.com/presence' — see presence-server.js
+const STATIONS = [
+  {freq:'88.2', title:'الجازية الهلالية',   desc:'من السيرة الهلالية · رواية الأحد',  src:''},
+  {freq:'91.5', title:'حكاية علي بابا',      desc:'ليالي · نسخة العروي بالدارجة',      src:''},
+  {freq:'94.8', title:'جحا والحمار',         desc:'نوادر · ضحك ودروس',                 src:''},
+  {freq:'98.1', title:'أمّي سيسي',           desc:'خرافة الصغار · مساء الأحد',         src:''},
+  {freq:'101.4',title:'سبع بنات وسبع أولاد', desc:'من التراث الشفوي التونسي',          src:''},
+  {freq:'104.7',title:'بقرة اليتامى',        desc:'خرافة · تسجيل الإذاعة الوطنية',     src:''}
+];
+
+const $ = id => document.getElementById(id);
+
+/* ================= THEME ================= */
+const root=document.documentElement, themeBtn=$('themeBtn');
+function applyTheme(t){
+  root.dataset.theme=t;
+  themeBtn.setAttribute('aria-pressed', t==='day');
+}
+/* start from the visitor's own clock — the site is about a time of day */
+(function initTheme(){
+  const h=new Date().getHours();
+  const sysDark=window.matchMedia('(prefers-color-scheme: dark)').matches;
+  applyTheme((h>=7 && h<19 && !sysDark) ? 'day' : 'night');
+})();
+themeBtn.onclick=()=>applyTheme(root.dataset.theme==='day'?'night':'day');
+
+/* stars */
+(()=>{const f=document.createDocumentFragment();
+  for(let i=0;i<70;i++){const s=document.createElement('div');s.className='star';
+    s.style.left=Math.random()*100+'%';s.style.top=Math.random()*55+'%';
+    s.style.animationDelay=(Math.random()*4)+'s';f.appendChild(s);}
+  $('stars').appendChild(f);})();
+
+/* clock */
+const tickClock=()=>$('clock').textContent=new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+tickClock();setInterval(tickClock,10000);
+
+/* ================= PRESENCE (real) =================
+   Connects to a WebSocket that broadcasts {type:'count',n}.
+   No server configured → falls back to counting this browser's own
+   open tabs via BroadcastChannel, and says so honestly.            */
+const dot=$('presenceDot'), label=$('presenceLabel');
+function showCount(n,{real=true}={}){
+  dot.classList.toggle('offline',!real);
+  label.textContent = real
+    ? `${n} ${n===1?'يسمع':'يسمعو'} توّا`
+    : `${n} ${n===1?'تبويكة مفتوحة':'تبويكات مفتوحة'} عندك`;
+}
+(function presence(){
+  if(PRESENCE_URL){
+    let ws, retry=1000;
+    const connect=()=>{
+      ws=new WebSocket(PRESENCE_URL);
+      ws.onopen=()=>{retry=1000};
+      ws.onmessage=e=>{
+        try{const m=JSON.parse(e.data); if(m.type==='count') showCount(m.n);}catch{}
+      };
+      ws.onclose=()=>{
+        dot.classList.add('offline');
+        label.textContent='انقطع الاتصال';
+        setTimeout(connect, retry=Math.min(retry*2,15000));
+      };
+    };
+    connect();
+    setInterval(()=>ws?.readyState===1&&ws.send('{"type":"ping"}'),25000);
+    return;
+  }
+  /* local fallback: honest tab count */
+  const me=Math.random().toString(36).slice(2);
+  const seen=new Map([[me,Date.now()]]);
+  const ch=('BroadcastChannel' in window)?new BroadcastChannel('aroui-presence'):null;
+  const sweep=()=>{const now=Date.now();
+    for(const [k,t] of seen) if(now-t>6000) seen.delete(k);
+    showCount(seen.size,{real:false});};
+  if(ch){
+    ch.onmessage=e=>{seen.set(e.data.id,Date.now());
+      if(e.data.hello) ch.postMessage({id:me});};
+    ch.postMessage({id:me,hello:true});
+    setInterval(()=>{seen.set(me,Date.now());ch.postMessage({id:me});sweep();},2500);
+    window.addEventListener('pagehide',()=>ch.postMessage({id:me,bye:true}));
+  }
+  sweep();
+})();
+
+/* ================= DIAL ================= */
+const ticksEl=$('ticks'),needle=$('needle'),dial=$('dial');
+const positions=STATIONS.map((_,i)=>8+i*(84/(STATIONS.length-1)));
+(function build(){
+  for(let i=0;i<=60;i++){const t=document.createElement('div');
+    t.className='tick '+(i%5===0?'major':'minor');t.style.left=(i/60*100)+'%';ticksEl.appendChild(t);}
+  STATIONS.forEach((s,i)=>{const l=document.createElement('div');
+    l.className='station';l.dataset.i=i;l.style.left=positions[i]+'%';l.textContent=s.freq;
+    ticksEl.appendChild(l);});
+})();
+let current=-1,dragging=false;
+const nearest=p=>positions.reduce((b,v,i)=>Math.abs(v-p)<Math.abs(positions[b]-p)?i:b,0);
+function markOn(i){[...ticksEl.querySelectorAll('.station')].forEach(el=>el.classList.toggle('on',+el.dataset.i===i))}
+function tune(i,{autoplay=false}={}){
+  if(i===current)return;current=i;const s=STATIONS[i];
+  needle.style.left=positions[i]+'%';dial.setAttribute('aria-valuenow',i);markOn(i);
+  const tuned=$('tuned');tuned.classList.remove('fade-in');void tuned.offsetWidth;tuned.classList.add('fade-in');
+  $('tTitle').textContent=s.title;$('tDesc').textContent=s.desc;$('pTitle').textContent=s.title;
+  const a=$('audio');
+  if(s.src){a.src=s.src;if(autoplay)a.play().catch(()=>{});}
+  else{a.removeAttribute('src');a.load();setPlaying(false);
+       $('time').textContent='0:00 / 0:00';$('fill').style.width='0';}
+}
+const pctFrom=e=>{const r=dial.getBoundingClientRect();
+  const x=(e.touches?e.touches[0].clientX:e.clientX)-r.left;
+  return Math.min(100,Math.max(0,x/r.width*100));};
+const startDrag=e=>{dragging=true;needle.classList.add('dragging');moveDrag(e)};
+const moveDrag=e=>{if(!dragging)return;const p=pctFrom(e);needle.style.left=p+'%';markOn(nearest(p))};
+const endDrag=()=>{if(!dragging)return;dragging=false;needle.classList.remove('dragging');
+  const i=nearest(parseFloat(needle.style.left));const was=current;current=-1;
+  tune(i,{autoplay:was!==-1&&!$('audio').paused})};
+dial.addEventListener('mousedown',startDrag);
+window.addEventListener('mousemove',moveDrag);
+window.addEventListener('mouseup',endDrag);
+dial.addEventListener('touchstart',startDrag,{passive:true});
+window.addEventListener('touchmove',moveDrag,{passive:true});
+window.addEventListener('touchend',endDrag);
+dial.addEventListener('keydown',e=>{
+  if(e.key==='ArrowLeft'){e.preventDefault();step(1)}
+  if(e.key==='ArrowRight'){e.preventDefault();step(-1)}});
+const step=d=>tune((current+d+STATIONS.length)%STATIONS.length,{autoplay:!$('audio').paused});
+
+/* ================= PLAYER ================= */
+const audio=$('audio');
+function setPlaying(on){
+  $('playIcon').innerHTML=on?'<path d="M7 5h4v14H7zm6 0h4v14h-4z"/>':'<path d="M8 5v14l11-7z"/>';
+  $('art').classList.toggle('spin',on);
+  $('play').setAttribute('aria-label',on?'إيقاف':'تشغيل');}
+$('play').onclick=()=>{
+  if(!audio.src){$('tDesc').textContent='ما فمّاش تسجيل مربوط للحكاية هذي — زيد الرابط في STATIONS';return;}
+  audio.paused?audio.play():audio.pause();};
+audio.onplay=()=>setPlaying(true);
+audio.onpause=()=>setPlaying(false);
+audio.onended=()=>step(1);
+$('next').onclick=()=>step(1);
+$('prev').onclick=()=>step(-1);
+const fmt=s=>isFinite(s)?Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'):'0:00';
+audio.ontimeupdate=()=>{if(!audio.duration)return;
+  $('fill').style.width=(audio.currentTime/audio.duration*100)+'%';
+  $('time').textContent=fmt(audio.currentTime)+' / '+fmt(audio.duration);};
+$('bar').onclick=e=>{if(!audio.duration)return;
+  const r=e.currentTarget.getBoundingClientRect();
+  audio.currentTime=((e.clientX-r.left)/r.width)*audio.duration;};
+
+/* ================= AMBIENT HISS ================= */
+let ctx,gain,hissOn=false;
+$('staticBtn').onclick=()=>{
+  if(!ctx){
+    ctx=new (window.AudioContext||window.webkitAudioContext)();
+    const len=ctx.sampleRate*2,buf=ctx.createBuffer(1,len,ctx.sampleRate),d=buf.getChannelData(0);
+    for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*.35;
+    const n=ctx.createBufferSource();n.buffer=buf;n.loop=true;
+    const bp=ctx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=1600;bp.Q.value=.7;
+    gain=ctx.createGain();gain.gain.value=0;
+    n.connect(bp).connect(gain).connect(ctx.destination);n.start();
+  }
+  ctx.resume();hissOn=!hissOn;
+  gain.gain.linearRampToValueAtTime(hissOn?.045:0,ctx.currentTime+.35);
+  $('staticBtn').classList.toggle('off',!hissOn);};
+
+$('aboutLink').onclick=e=>{e.preventDefault();
+  alert('عبد العزيز العروي (1898–1971)\nمنستيري، صحفي ومسرحي من جماعة تحت السور.\nدخل الإذاعة التونسية من تأسيسها 1938 وولّى مديرها من 1949 لـ1956.\nخرافاته نهار الأحد ما زالت تتبثّ للتوّ.');};
+
+tune(0);
+</script>
+</body>
+</html>

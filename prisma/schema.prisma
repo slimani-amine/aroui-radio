@@ -1,0 +1,78 @@
+// خرافات العروي — episode archive
+// Audio never passes through the app: `audioKey` is an object key in R2 and the
+// browser plays a presigned URL directly, so range requests and seeking are the
+// storage layer's problem, not Next's.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Episode {
+  id            String     @id @default(cuid())
+  slug          String     @unique // "jazia-hilaliya"
+  titleAr       String // "الجازية الهلالية"
+  titleFr       String?
+  descriptionAr String?    @db.Text
+  frequency     String // "88.2" — dial label, purely cosmetic
+  dialOrder     Int // position on the dial, 0-indexed
+  audioKey      String // R2 object key
+  durationSec   Int
+  sizeBytes     Int
+  coverKey      String?
+  collection    Collection @relation(fields: [collectionId], references: [id])
+  collectionId  String
+  airedOn       DateTime? // original broadcast date if known
+  published     Boolean    @default(false)
+  playCount     Int        @default(0)
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  playEvents PlayEvent[]
+
+  @@index([published, dialOrder])
+}
+
+model Collection {
+  id       String    @id @default(cuid())
+  slug     String    @unique // "sira-hilaliya" | "nawader-jha" | "khourafat-sghar"
+  titleAr  String
+  episodes Episode[]
+}
+
+// The reason this is worth a database: which خرافة people finish, and where the
+// rest of them bail.
+model PlayEvent {
+  id           String   @id @default(cuid())
+  episodeId    String
+  episode      Episode  @relation(fields: [episodeId], references: [id], onDelete: Cascade)
+  sessionId    String // anonymous cookie, not a user
+  secondsHeard Int      @default(0)
+  createdAt    DateTime @default(now())
+
+  @@unique([episodeId, sessionId])
+  @@index([episodeId, createdAt])
+}
+
+model AdminUser {
+  id           String @id @default(cuid())
+  email        String @unique
+  passwordHash String
+}
+
+// Listener presence.
+//
+// This lived in a module-level Set behind an SSE stream, which is correct for a
+// single long-lived Node process and wrong for serverless: every invocation is
+// its own instance, so an in-memory count fragments and each client is told it
+// is alone. One tiny table gives an accurate figure on any number of instances.
+model Listener {
+  id     String   @id // anonymous, per-tab
+  seenAt DateTime @default(now())
+
+  @@index([seenAt])
+}

@@ -1,0 +1,985 @@
+@import 'tailwindcss';
+
+/* ============================================================
+   THEMES
+   night = the Sunday broadcast, family around the radio after dark
+   day   = midday medina, whitewash and cobalt shutters
+   Two separate palettes, not one inverted.
+   ============================================================ */
+
+[data-theme='night'] {
+  --bg: #0c121c;
+  --bg-2: #141f2e;
+  --ink: #f4ebd6; /* jasmine */
+  --ink-soft: rgba(244, 235, 214, 0.55);
+  --accent: #c99a45; /* brass */
+  --needle: #9a2b27; /* madder */
+  --hair: rgba(201, 154, 69, 0.22);
+  --panel: linear-gradient(#1b2536, #111a26);
+  --panel-line: rgba(244, 235, 214, 0.06);
+  --glass: rgba(15, 22, 33, 0.62);
+  --sky-1: #24354b;
+  --sky-2: #16202e;
+  --sky-3: #0c121c;
+  --far: #1a2536;
+  --near: #0b1119;
+  --window: #c99a45;
+  --window-op: 0.78;
+  --haze: rgba(201, 154, 69, 0.16);
+  --vig: rgba(6, 9, 14, 0.78);
+  --shadow: 0 22px 60px rgba(0, 0, 0, 0.55);
+  --play-bg: #f4ebd6;
+  --play-fg: #0c121c;
+  --disc-1: #1d1d1d;
+  --disc-2: #2c2c2c;
+  --grain: 0.5;
+}
+
+[data-theme='day'] {
+  --bg: #efe6d2;
+  --bg-2: #f7f2e6;
+  --ink: #2a2118; /* ink brown */
+  --ink-soft: rgba(42, 33, 24, 0.58);
+  --accent: #1e5f8c; /* cobalt shutter blue */
+  --needle: #9a2b27;
+  --hair: rgba(42, 33, 24, 0.16);
+  --panel: linear-gradient(#fbf7ec, #efe7d6);
+  --panel-line: rgba(255, 255, 255, 0.9);
+  --glass: rgba(251, 247, 236, 0.72);
+  --sky-1: #9fcbe4;
+  --sky-2: #cfe3ec;
+  --sky-3: #efe6d2;
+  --far: #d8c9ac;
+  --near: #f2ebda;
+  --window: #1e5f8c;
+  --window-op: 0.9;
+  --haze: rgba(255, 236, 190, 0.5);
+  --vig: rgba(120, 95, 58, 0.22);
+  --shadow: 0 18px 44px rgba(90, 72, 45, 0.22);
+  --play-bg: #2a2118;
+  --play-fg: #f7f2e6;
+  --disc-1: #3a3a3a;
+  --disc-2: #565656;
+  --grain: 0.22;
+}
+
+:root {
+  --pad: clamp(16px, 3vw, 34px);
+  /* Height of the floating player. The stage reserves this much at the bottom
+     so centred content can never slide underneath it. */
+  --player-h: 78px;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-tajawal), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  transition:
+    background 0.6s ease,
+    color 0.6s ease;
+}
+
+/* Only the full-screen radio page locks scrolling; /admin needs to scroll. */
+body:has(.radio-root) {
+  overflow: hidden;
+}
+
+/* ---------- scene ---------- */
+.scene {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+.sky {
+  position: absolute;
+  inset: 0;
+  transition: background 0.6s ease;
+  background: radial-gradient(120% 80% at 70% 8%, var(--sky-1) 0%, var(--sky-2) 45%, var(--sky-3) 100%);
+}
+.stars {
+  position: absolute;
+  inset: 0;
+  opacity: 0.65;
+  transition: opacity 0.6s ease;
+}
+[data-theme='day'] .stars {
+  opacity: 0;
+}
+.star {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: #f4ebd6;
+  animation: twinkle 4s ease-in-out infinite;
+}
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0.15;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+/* one celestial body that crosses the sky and changes character */
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  transition: all 0.9s cubic-bezier(0.4, 0, 0.2, 1);
+}
+[data-theme='night'] .orb {
+  top: 8vh;
+  left: 12vw;
+  width: 74px;
+  height: 74px;
+  background: radial-gradient(circle at 35% 35%, #fbf3de, #d9c89b);
+  box-shadow: 0 0 90px 30px rgba(233, 214, 163, 0.16);
+}
+[data-theme='day'] .orb {
+  top: 6vh;
+  left: 72vw;
+  width: 96px;
+  height: 96px;
+  background: radial-gradient(circle at 45% 45%, #fff8e2, #f6d98a);
+  box-shadow: 0 0 140px 56px rgba(246, 217, 138, 0.45);
+}
+
+.city {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 58vh;
+}
+.city svg {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: 100%;
+}
+.layer-far {
+  opacity: 0.5;
+}
+.layer-near {
+  opacity: 0.95;
+}
+.fill-far {
+  fill: var(--far);
+  transition: fill 0.6s ease;
+}
+.fill-near {
+  fill: var(--near);
+  transition: fill 0.6s ease;
+}
+.fill-win {
+  fill: var(--window);
+  transition: fill 0.6s ease;
+}
+.win-group {
+  opacity: var(--window-op);
+  transition: opacity 0.6s ease;
+}
+[data-theme='day'] .layer-near {
+  filter: drop-shadow(0 -1px 0 rgba(42, 33, 24, 0.18));
+}
+
+.haze {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: background 0.6s ease;
+  background: radial-gradient(70% 55% at 50% 62%, var(--haze), transparent 70%);
+}
+.grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: overlay;
+  opacity: var(--grain);
+  transition: opacity 0.6s ease;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.42'/%3E%3C/svg%3E");
+}
+.vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: background 0.6s ease;
+  background: radial-gradient(100% 75% at 50% 45%, transparent 40%, var(--vig) 100%);
+}
+
+/* ---------- chrome ---------- */
+.topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  /* Grid, not space-between: the side groups are wildly different widths, and
+     space-between would centre the listener count between them rather than in
+     the viewport. Equal 1fr tracks either side pin it to the true centre. */
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 14px;
+  padding: var(--pad);
+  font-size: 13px;
+}
+.topbar > :first-child {
+  justify-self: start;
+}
+.topbar > :last-child {
+  justify-self: end;
+}
+.tb-group {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  color: var(--ink-soft);
+}
+.clock {
+  font-family: var(--font-mono), monospace;
+  font-size: 13px;
+  color: var(--ink);
+  opacity: 0.85;
+  font-variant-numeric: tabular-nums;
+}
+.live {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #5fbf7e;
+  flex: none;
+  box-shadow: 0 0 0 0 rgba(95, 191, 126, 0.6);
+  animation: pulse 2.4s infinite;
+}
+.dot.offline {
+  background: #b8863b;
+  animation: none;
+}
+@keyframes pulse {
+  70% {
+    box-shadow: 0 0 0 9px rgba(95, 191, 126, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(95, 191, 126, 0);
+  }
+}
+.tb-link {
+  color: var(--ink-soft);
+  text-decoration: none;
+  transition: color 0.25s;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+}
+.tb-link:hover {
+  color: var(--accent);
+}
+.icon-btn {
+  background: none;
+  border: 0;
+  color: var(--ink-soft);
+  cursor: pointer;
+  padding: 4px;
+  line-height: 0;
+  transition:
+    color 0.25s,
+    transform 0.25s;
+}
+.icon-btn:hover {
+  color: var(--accent);
+  transform: translateY(-1px);
+}
+.icon-btn.off {
+  opacity: 0.4;
+}
+.theme-toggle {
+  position: relative;
+  width: 46px;
+  height: 24px;
+  border-radius: 99px;
+  border: 1px solid var(--hair);
+  background: var(--glass);
+  cursor: pointer;
+  padding: 0;
+  transition: background 0.4s;
+  flex: none;
+}
+.knob {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--accent);
+  transition:
+    right 0.45s cubic-bezier(0.34, 1.4, 0.5, 1),
+    background 0.4s;
+}
+[data-theme='day'] .knob {
+  right: calc(100% - 20px);
+}
+
+/* ---------- stage ---------- */
+.stage {
+  position: relative;
+  z-index: 10;
+  /* Not `height: 100%` — the .radio-root wrapper has auto height, so a
+     percentage never resolves and the centring below silently does nothing.
+     dvh also survives the mobile URL bar showing and hiding. */
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 76px var(--pad) calc(var(--player-h) + var(--pad) + 30px);
+  text-align: center;
+}
+.eyebrow {
+  font-family: var(--font-mono), monospace;
+  font-size: 11px;
+  letter-spacing: 0.26em;
+  color: var(--accent);
+  text-transform: uppercase;
+  margin-bottom: 10px;
+  direction: ltr;
+}
+.wordmark {
+  font-family: var(--font-rakkas), serif;
+  line-height: 0.92;
+  font-size: clamp(58px, 12vw, 168px);
+  color: var(--ink);
+  text-shadow: 0 26px 70px rgba(0, 0, 0, 0.18);
+}
+[data-theme='night'] .wordmark {
+  text-shadow:
+    0 3px 0 rgba(0, 0, 0, 0.25),
+    0 26px 70px rgba(0, 0, 0, 0.55);
+}
+.wordmark .sub {
+  display: block;
+  font-size: 0.3em;
+  color: var(--accent);
+  letter-spacing: 0.04em;
+  margin-top: 0.15em;
+}
+.kicker {
+  max-width: 44ch;
+  margin: 18px auto 0;
+  font-size: clamp(14px, 1.6vw, 17px);
+  font-weight: 300;
+  color: var(--ink-soft);
+  line-height: 1.85;
+}
+
+/* ---------- dial ---------- */
+.radio {
+  margin-top: clamp(26px, 4vh, 48px);
+  width: min(760px, 92vw);
+}
+.dial {
+  position: relative;
+  border-radius: 5px;
+  padding: 16px 20px 12px;
+  background: var(--panel);
+  border: 1px solid var(--hair);
+  box-shadow:
+    var(--shadow),
+    inset 0 1px 0 var(--panel-line);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  transition:
+    background 0.6s,
+    box-shadow 0.6s;
+}
+.dial:active {
+  cursor: grabbing;
+}
+/* Three bands, top to bottom: the needle's knob, the frequency labels, the tick
+   marks. They must not overlap — the knob is opaque and was covering the very
+   number it points at. */
+.ticks {
+  position: relative;
+  height: 42px;
+  direction: ltr;
+}
+.tick {
+  position: absolute;
+  bottom: 0;
+  width: 1px;
+  background: var(--accent);
+  opacity: 0.4;
+}
+.tick.major {
+  height: 16px;
+  opacity: 0.7;
+}
+.tick.minor {
+  height: 8px;
+}
+.station {
+  position: absolute;
+  bottom: 21px;
+  /* Above the needle, so the hairline passes behind the digits instead of
+     striking through them. */
+  z-index: 2;
+  transform: translateX(-50%);
+  font-family: var(--font-mono), monospace;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  opacity: 0.55;
+  transition:
+    color 0.3s,
+    opacity 0.3s;
+}
+.station.on {
+  color: var(--accent);
+  opacity: 1;
+}
+.needle {
+  position: absolute;
+  top: 0;
+  bottom: 6px;
+  z-index: 1;
+  width: 2px;
+  background: var(--needle);
+  box-shadow: 0 0 12px 2px rgba(154, 43, 39, 0.6);
+  transform: translateX(-50%);
+  transition: left 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.needle.dragging {
+  transition: none;
+}
+.needle::after {
+  content: '';
+  position: absolute;
+  /* Lifted clear of the labels, into the dial's top padding. */
+  top: -9px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--needle);
+}
+.dial-hint {
+  margin-top: 9px;
+  font-size: 11.5px;
+  color: var(--ink-soft);
+  opacity: 0.7;
+}
+.tuned {
+  margin-top: 22px;
+  min-height: 64px;
+}
+.tuned h2 {
+  font-family: var(--font-rakkas), serif;
+  font-size: clamp(24px, 3.4vw, 38px);
+  line-height: 1.3;
+}
+.tuned p {
+  margin-top: 6px;
+  font-size: 13.5px;
+  font-weight: 300;
+  color: var(--ink-soft);
+}
+.fade-in {
+  animation: fade 0.5s ease both;
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------- player ---------- */
+.player {
+  position: fixed;
+  z-index: 30;
+  bottom: var(--pad);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(680px, 94vw);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 16px;
+  border-radius: 999px;
+  background: var(--glass);
+  backdrop-filter: blur(18px);
+  border: 1px solid var(--hair);
+  box-shadow: var(--shadow);
+  transition:
+    background 0.6s,
+    box-shadow 0.6s;
+}
+.art {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  flex: none;
+  position: relative;
+  background: conic-gradient(from 0deg, var(--disc-1), var(--disc-2), var(--disc-1), var(--disc-2));
+  box-shadow: inset 0 0 0 1px var(--hair);
+}
+.art::before {
+  content: '';
+  position: absolute;
+  inset: 34%;
+  border-radius: 50%;
+  background: var(--needle);
+}
+.art::after {
+  content: '';
+  position: absolute;
+  inset: 47%;
+  border-radius: 50%;
+  background: var(--bg);
+}
+.art.spin {
+  animation: spin 4.2s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.meta {
+  flex: 1;
+  min-width: 0;
+  text-align: right;
+}
+.meta strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.meta .byline {
+  font-size: 12px;
+  font-weight: 300;
+  color: var(--ink-soft);
+}
+.bar {
+  margin-top: 7px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--hair);
+  overflow: hidden;
+  cursor: pointer;
+  border: 0;
+  padding: 0;
+  width: 100%;
+  display: block;
+}
+/* Bigger hit target than 3px without changing how it looks. */
+.bar-hit {
+  padding: 8px 0;
+  margin-top: -1px;
+  cursor: pointer;
+  border: 0;
+  background: none;
+  width: 100%;
+  display: block;
+}
+.fill {
+  height: 100%;
+  width: 0;
+  background: var(--accent);
+  transition: width 0.3s linear;
+}
+.time {
+  font-family: var(--font-mono), monospace;
+  font-size: 10.5px;
+  color: var(--ink-soft);
+  margin-top: 5px;
+  direction: ltr;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.ctrl {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 0;
+  background: none;
+  color: var(--ink-soft);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition:
+    color 0.2s,
+    background 0.2s;
+}
+.ctrl:hover {
+  color: var(--ink);
+  background: var(--hair);
+}
+.ctrl.play {
+  width: 46px;
+  height: 46px;
+  background: var(--play-bg);
+  color: var(--play-fg);
+}
+.ctrl.play:hover {
+  background: var(--play-bg);
+  filter: brightness(1.1);
+}
+
+/* ---------- volume + ambience (top bar) ---------- */
+.volume {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.vol-btn {
+  line-height: 0;
+}
+
+.ambience {
+  position: relative;
+}
+.amb-btn {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 9px 4px 7px;
+  border: 1px solid var(--hair);
+  border-radius: 99px;
+  background: none;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    color 0.25s,
+    border-color 0.25s,
+    background 0.25s;
+}
+.amb-btn:hover {
+  color: var(--ink);
+  border-color: var(--accent);
+}
+.amb-btn.on {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+.amb-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  line-height: 0;
+}
+/* Count of layers currently playing. */
+.amb-badge {
+  position: absolute;
+  top: -6px;
+  inset-inline-end: -8px;
+  min-width: 14px;
+  height: 14px;
+  padding: 0 3px;
+  border-radius: 99px;
+  background: var(--accent);
+  color: var(--bg);
+  font-family: var(--font-mono), monospace;
+  font-size: 9px;
+  line-height: 14px;
+  text-align: center;
+}
+/* The label is the discoverability; drop it before the button itself. */
+@media (max-width: 900px) {
+  .amb-btn-label {
+    display: none;
+  }
+  .amb-btn {
+    padding: 5px;
+    border-radius: 50%;
+  }
+}
+.amb-panel {
+  position: absolute;
+  top: calc(100% + 12px);
+  inset-inline-start: 0;
+  width: 208px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--bg-2);
+  border: 1px solid var(--hair);
+  box-shadow: var(--shadow);
+  z-index: 40;
+  text-align: start;
+}
+.amb-title {
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--ink-soft);
+  padding: 0 6px 6px;
+}
+.amb-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 7px 6px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.amb-row:hover {
+  background: var(--hair);
+  color: var(--ink);
+}
+.amb-row.on {
+  color: var(--accent);
+}
+.amb-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex: none;
+  background: var(--hair);
+  transition: background 0.25s;
+}
+.amb-row.on .amb-dot {
+  background: var(--accent);
+  box-shadow: 0 0 8px 1px var(--accent);
+}
+.amb-level {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 8px;
+  padding: 8px 6px 2px;
+  border-top: 1px solid var(--hair);
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+.amb-level .vol-slider {
+  width: 96px;
+}
+.vol-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 66px;
+  height: 3px;
+  border-radius: 2px;
+  cursor: pointer;
+  /* `to left` so the filled part grows from the right edge, matching RTL. */
+  background: linear-gradient(to left, var(--accent) var(--vol), var(--hair) var(--vol));
+}
+.vol-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--accent);
+  cursor: pointer;
+}
+.vol-slider::-moz-range-thumb {
+  width: 11px;
+  height: 11px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  cursor: pointer;
+}
+.vol-slider:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+button:focus-visible,
+a:focus-visible,
+.dial:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* ---------- about panel ---------- */
+.sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  padding: var(--pad);
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(4px);
+  border: 0;
+}
+.sheet-card {
+  width: min(520px, 100%);
+  background: var(--bg-2);
+  color: var(--ink);
+  border: 1px solid var(--hair);
+  border-radius: 14px;
+  padding: clamp(22px, 4vw, 34px);
+  box-shadow: var(--shadow);
+  text-align: right;
+  line-height: 1.95;
+  font-weight: 300;
+}
+.sheet-card h2 {
+  font-family: var(--font-rakkas), serif;
+  font-size: 30px;
+  margin-bottom: 12px;
+  font-weight: 400;
+}
+.sheet-card p + p {
+  margin-top: 12px;
+}
+
+@media (max-width: 640px) {
+  .kicker {
+    display: none;
+  }
+  .player {
+    gap: 10px;
+    padding: 10px 12px;
+  }
+  .art {
+    width: 44px;
+    height: 44px;
+  }
+  .ctrl {
+    width: 32px;
+    height: 32px;
+  }
+  .ctrl.play {
+    width: 40px;
+    height: 40px;
+  }
+  .station {
+    font-size: 9px;
+  }
+  .hide-sm {
+    display: none;
+  }
+  /* No room in the bar for the slider; the mute toggle stays. iOS ignores
+     programmatic volume anyway and gives you the hardware buttons. The one
+     inside the ambience panel keeps its space, so it stays. */
+  .volume .vol-slider {
+    display: none;
+  }
+  .tb-group {
+    gap: 11px;
+  }
+}
+
+/* The dial has to stay usable at 380px. */
+@media (max-width: 640px) {
+  :root {
+    --player-h: 64px;
+  }
+}
+
+/* Below this the control group is wide enough that a truly centred listener
+   count would collide with it. The clock is the one piece a phone already shows
+   in its own status bar, so it goes first. */
+@media (max-width: 430px) {
+  .clock {
+    display: none;
+  }
+}
+
+/* Short viewports — laptops at 1280×680, or any window that isn't full height.
+   Shed the decorative copy first, then scale the wordmark, so the dial and the
+   tuned title always keep their space. */
+@media (max-height: 820px) {
+  .kicker {
+    display: none;
+  }
+  .wordmark {
+    font-size: clamp(44px, 8vw, 104px);
+  }
+  .stage {
+    padding-top: 64px;
+  }
+}
+
+@media (max-height: 700px) {
+  .eyebrow {
+    display: none;
+  }
+  .wordmark {
+    font-size: clamp(36px, 6.5vw, 74px);
+  }
+  .radio {
+    margin-top: clamp(14px, 2vh, 24px);
+  }
+  .tuned {
+    margin-top: 14px;
+    min-height: 54px;
+  }
+  .tuned h2 {
+    font-size: clamp(20px, 2.8vw, 30px);
+  }
+}
+
+@media (max-width: 400px) {
+  .stage {
+    padding-inline: 12px;
+  }
+  .radio {
+    width: 100%;
+  }
+  .dial {
+    padding: 16px 12px 12px;
+  }
+  .station {
+    font-size: 8.5px;
+    letter-spacing: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

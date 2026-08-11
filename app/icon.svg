@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <!-- The dial, reduced to what still reads at 16px: a brass scale and the
+       madder needle. Night palette, so it holds up on a dark browser chrome. -->
+  <rect width="32" height="32" rx="7" fill="#0C121C" />
+  <g stroke="#C99A45" stroke-width="1.8" stroke-linecap="round" opacity="0.85">
+    <path d="M6 22v-5" />
+    <path d="M11 22v-3" />
+    <path d="M21 22v-3" />
+    <path d="M26 22v-5" />
+  </g>
+  <path d="M16 12v11" stroke="#9A2B27" stroke-width="2.2" stroke-linecap="round" />
+  <circle cx="16" cy="10" r="3.1" fill="#9A2B27" />
+</svg>

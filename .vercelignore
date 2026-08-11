@@ -1,0 +1,10 @@
+# Source recordings live in object storage; uploading 36MB of MP3s to the
+# deployment would waste build time and serve nothing.
+media/
+
+# The HTML prototype, the spec, and the standalone ws presence server are
+# reference material, not part of the app.
+prototype/
+
+.next/
+node_modules/
