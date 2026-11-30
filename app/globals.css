@@ -21,11 +21,11 @@
   --sky-1: #24354b;
   --sky-2: #16202e;
   --sky-3: #0c121c;
-  --far: #1a2536;
-  --near: #0b1119;
+  --far: #22334b;
+  --near: #0a1119;
   --window: #c99a45;
   --window-op: 0.78;
-  --haze: rgba(201, 154, 69, 0.16);
+  --haze: rgba(214, 150, 84, 0.2);
   --vig: rgba(6, 9, 14, 0.78);
   --shadow: 0 22px 60px rgba(0, 0, 0, 0.55);
   --play-bg: #f4ebd6;
@@ -33,6 +33,11 @@
   --disc-1: #1d1d1d;
   --disc-2: #2c2c2c;
   --grain: 0.5;
+  --mid: #172436;
+  --shade: #060a10;
+  --line: rgba(244, 235, 214, 0.34);
+  --horizon: #34496a;
+  --tree: #0b1410;
 }
 
 [data-theme='day'] {
@@ -49,8 +54,8 @@
   --sky-1: #9fcbe4;
   --sky-2: #cfe3ec;
   --sky-3: #efe6d2;
-  --far: #d8c9ac;
-  --near: #f2ebda;
+  --far: #bfd0d3;
+  --near: #fbf7ec;
   --window: #1e5f8c;
   --window-op: 0.9;
   --haze: rgba(255, 236, 190, 0.5);
@@ -61,6 +66,11 @@
   --disc-1: #3a3a3a;
   --disc-2: #565656;
   --grain: 0.22;
+  --mid: #dfcba3;
+  --shade: #d3d6d6;
+  --line: rgba(42, 33, 24, 0.42);
+  --horizon: rgba(255, 240, 205, 0);
+  --tree: #6f8562;
 }
 
 /* ============================================================
@@ -81,11 +91,11 @@
   --hair: rgba(34, 48, 59, 0.16);
   --panel: linear-gradient(#fdfaf4, #f0eadd);
   --glass: rgba(253, 250, 244, 0.74);
-  --sky-1: #cfe2ee;
-  --sky-2: #e8e6dc;
+  --sky-1: #b5d6ea;
+  --sky-2: #dfe7e2;
   --sky-3: #f2ede3;
-  --far: #e0d5c0;
-  --near: #f8f4ec;
+  --far: #cfd3c8;
+  --near: #fdfaf3;
   --window: #1a5f8a;
   --window-op: 0.92;
   --haze: rgba(255, 242, 208, 0.45);
@@ -94,6 +104,8 @@
   --play-bg: #22303b;
   --play-fg: #fbf8f1;
   --grain: 0.2;
+  --mid: #dcc59b;
+  --shade: #d6d7d3;
 }
 [data-scene='medina'][data-theme='night'] {
   --bg: #101820;
@@ -108,15 +120,18 @@
   --sky-1: #1e3040;
   --sky-2: #141f2a;
   --sky-3: #0e151c;
-  --far: #1b2732;
-  --near: #0b1118;
+  --far: #203242;
+  --near: #0a1017;
   --window: #e9b65a;
   --window-op: 0.88;
-  --haze: rgba(217, 164, 65, 0.15);
+  --haze: rgba(222, 160, 70, 0.2);
   --vig: rgba(5, 9, 13, 0.78);
   --play-bg: #f1e6d2;
   --play-fg: #101820;
   --grain: 0.45;
+  --mid: #152230;
+  --shade: #060a0f;
+  --horizon: #2c4257;
 }
 
 /* ---- البحر: Sidi Bou Saïd cliffs over the Mediterranean ---- */
@@ -132,8 +147,8 @@
   --sky-1: #8ac8e6;
   --sky-2: #c3e1ec;
   --sky-3: #eaf2f5;
-  --far: #a8cdda;
-  --near: #eef5f7;
+  --far: #9cc3d6;
+  --near: #fbfdfd;
   --window: #0e7c99;
   --window-op: 0.9;
   --haze: rgba(198, 238, 250, 0.5);
@@ -142,6 +157,11 @@
   --play-bg: #16333f;
   --play-fg: #f6fafb;
   --grain: 0.16;
+  --mid: #cbb891;
+  --shade: #cfdde4;
+  --water: #58a6c6;
+  --glint: rgba(255, 255, 255, 0.5);
+  --tree: #4d7d6c;
 }
 [data-scene='sea'][data-theme='night'] {
   --bg: #08131c;
@@ -156,8 +176,8 @@
   --sky-1: #17364f;
   --sky-2: #0d2134;
   --sky-3: #08131c;
-  --far: #122a3c;
-  --near: #060f18;
+  --far: #17384f;
+  --near: #07111b;
   --window: #e0a857;
   --window-op: 0.85;
   --haze: rgba(111, 182, 206, 0.13);
@@ -165,6 +185,12 @@
   --play-bg: #e6f0f4;
   --play-fg: #08131c;
   --grain: 0.42;
+  --mid: #0b1c2a;
+  --shade: #040b12;
+  --water: #0e2a40;
+  --glint: rgba(160, 210, 235, 0.3);
+  --horizon: #24506e;
+  --tree: #06120f;
 }
 
 :root {
@@ -204,7 +230,11 @@ body:has(.radio-root) {
   position: absolute;
   inset: 0;
   transition: background 0.6s ease;
-  background: radial-gradient(120% 80% at 70% 8%, var(--sky-1) 0%, var(--sky-2) 45%, var(--sky-3) 100%);
+  /* The horizon band lifts the sky just above the rooftops, which is what a
+     skyline needs to read as a silhouette at night. */
+  background:
+    linear-gradient(to top, var(--horizon) 0%, var(--horizon) 30%, transparent 72%),
+    radial-gradient(120% 80% at 70% 8%, var(--sky-1) 0%, var(--sky-2) 45%, var(--sky-3) 100%);
 }
 .stars {
   position: absolute;
@@ -269,6 +299,22 @@ body:has(.radio-root) {
   width: 100%;
   height: 100%;
 }
+/* The art is 3.4:1 and a phone shows barely a quarter of its width, so in
+   portrait each scene slides to its own landmark instead of its dead centre. */
+@media (max-aspect-ratio: 1/1) {
+  .city svg {
+    width: auto;
+    aspect-ratio: 1440 / 420;
+    left: 50%;
+    translate: var(--art-focus, -50%) 0;
+  }
+  .scene-art[data-scene-art='tunis'] {
+    --art-focus: -35%;
+  }
+  .scene-art[data-scene-art='sea'] {
+    --art-focus: -73%;
+  }
+}
 /* Only the selected scene is painted. All three are in the DOM so the pre-paint
    script can pick one without a flash of the wrong skyline. */
 .scene-art {
@@ -282,30 +328,47 @@ body:has(.radio-root) {
 :root:not([data-scene]) .scene-art[data-scene-art='tunis'] {
   display: block;
 }
-.layer-far {
-  opacity: 0.5;
+/* Layer kinds, back to front. Distance is carried by the tokens, not opacity:
+   far sits close to the sky, near is the lit wall, shade its shadowed return. */
+.city path {
+  transition:
+    fill 0.6s ease,
+    stroke 0.6s ease,
+    opacity 0.6s ease;
 }
-.layer-near {
-  opacity: 0.95;
-}
-.fill-far {
+.art-far {
   fill: var(--far);
-  transition: fill 0.6s ease;
 }
-.fill-near {
+.art-mid {
+  fill: var(--mid);
+}
+.art-near {
   fill: var(--near);
-  transition: fill 0.6s ease;
 }
-.fill-win {
+.art-shade {
+  fill: var(--shade);
+}
+.art-tree {
+  fill: var(--tree);
+}
+.art-win {
   fill: var(--window);
-  transition: fill 0.6s ease;
-}
-.win-group {
   opacity: var(--window-op);
-  transition: opacity 0.6s ease;
 }
-[data-theme='day'] .layer-near {
-  filter: drop-shadow(0 -1px 0 rgba(42, 33, 24, 0.18));
+.art-water {
+  fill: var(--water);
+}
+.art-glint {
+  fill: var(--glint);
+}
+.art-line {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 0.9;
+  stroke-linecap: round;
+}
+[data-theme='night'] .art-win {
+  filter: drop-shadow(0 0 3px var(--window));
 }
 
 .haze {
